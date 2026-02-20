@@ -1,0 +1,63 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
+plugins {
+    id "java"
+//    id "org.springframework.boot" version "4.1.0-M2"  // observation leaked, not counted
+    id "org.springframework.boot" version "4.0.3"     // observation leaked, not counted
+//    id "org.springframework.boot" version "4.0.2"     // observation leaked, not counted
+//    id "org.springframework.boot" version "4.0.1"     // message counted twice
+//    id "org.springframework.boot" version "3.5.11"    // observation leaked, not counted
+//    id "org.springframework.boot" version "3.5.10"    // observation leaked, not counted
+//    id "org.springframework.boot" version "3.5.9"     // message counted twice
+    id "io.spring.dependency-management" version "1.1.7"
+}
+
+group = "com.github.andi5.repro.kafka.filter"
+version = "0.0.1-SNAPSHOT"
+description = "Demo project for Spring Boot"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+if (SpringBootPlugin.BOM_COORDINATES.contains(":3.")) {
+
+    dependencies {
+        implementation "org.springframework.kafka:spring-kafka"
+        implementation "org.springframework.boot:spring-boot-starter-actuator"
+
+        testImplementation "org.springframework.kafka:spring-kafka-test"
+        testImplementation "org.springframework.boot:spring-boot-starter-test"
+        testImplementation "org.testcontainers:junit-jupiter"
+        testImplementation "org.testcontainers:kafka"
+        testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    }
+
+} else {
+
+    dependencies {
+        implementation "org.springframework.boot:spring-boot-starter-kafka"
+        implementation "org.springframework.boot:spring-boot-starter-actuator"
+        implementation "org.springframework.boot:spring-boot-starter-micrometer-metrics"
+        runtimeOnly "io.micrometer:micrometer-registry-prometheus"
+
+        testImplementation "org.springframework.boot:spring-boot-starter-kafka-test"
+        testImplementation "org.springframework.boot:spring-boot-testcontainers"
+        testImplementation "org.springframework.kafka:spring-kafka-test"
+        testImplementation "org.springframework.boot:spring-boot-starter-micrometer-metrics-test"
+        testImplementation "org.testcontainers:testcontainers-junit-jupiter"
+        testImplementation "org.testcontainers:testcontainers-kafka"
+        testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    }
+
+}
+
+tasks.named("test") {
+    useJUnitPlatform()
+}
